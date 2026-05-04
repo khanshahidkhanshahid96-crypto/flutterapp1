@@ -1,0 +1,149 @@
+# 1. Create devcontainer directory
+mkdir -p .devcontainer
+
+# 2. Write the Codespace setup file using a pre-configured Flutter/Android image
+cat << 'EOF' > .devcontainer/devcontainer.json
+{
+  "name": "Flutter Android Setup",
+  "image": "ghcr.io/cirruslabs/flutter:stable",
+  "customizations": {
+    "vscode": {
+      "extensions":[
+        "dart-code.flutter",
+        "dart-code.dart-code"
+      ]
+    }
+  }
+}
+EOF
+
+
+
+
+
+# 1. Create a new Flutter project and navigate into it
+flutter create javagoat_app
+cd javagoat_app
+
+# 2. Add the WebView dependency
+flutter pub add webview_flutter
+
+# 3. Create the assets directory
+mkdir -p assets
+
+
+
+
+# 4. Inject your provided HTML code safely into the assets folder
+--------SAVE YOUR HTML.HTML FILE IN ASSETS FOLDER IN WORKSPACE FROM CLAUDE------
+
+
+
+
+# 5. Tell Flutter compiler about the assets/index.html file
+sed -i '/uses-material-design: true/a \  assets:\n    - assets/index.html' pubspec.yaml
+
+# 6. Add Internet permission required by WebView & Firebase to AndroidManifest.xml
+sed -i '/<application/i \    <uses-permission android:name="android.permission.INTERNET" />' android/app/src/main/AndroidManifest.xml
+
+# 7. Write the Flutter Dart App Code that acts as a wrapper
+cat << 'EOF' > lib/main.dart
+import 'package:flutter/material.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const JavaGoatApp());
+}
+
+class JavaGoatApp extends StatelessWidget {
+  const JavaGoatApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'JavaGoat App',
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF7C3AED)),
+        useMaterial3: true,
+      ),
+      home: const WebViewScreen(),
+      debugShowCheckedModeBanner: false,
+    );
+  }
+}
+
+class WebViewScreen extends StatefulWidget {
+  const WebViewScreen({super.key});
+
+  @override
+  State<WebViewScreen> createState() => _WebViewScreenState();
+}
+
+class _WebViewScreenState extends State<WebViewScreen> {
+  late final WebViewController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    // Initialize WebViewController and load the local HTML App
+    _controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(const Color(0xFFF3F4F6))
+      ..loadFlutterAsset('assets/index.html');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF3F4F6),
+      // SafeArea avoids OS notches and status bars
+      body: SafeArea(
+        child: WebViewWidget(controller: _controller),
+      ),
+    );
+  }
+}
+EOF
+
+echo "✅ Injecting done. Starting the release builds for Android..."
+
+# 8. Build the Android APK file
+flutter build apk --release
+
+# 9. Build the Android App Bundle (AAB) file for Google Play
+flutter build appbundle --release
+
+echo "==============================================="
+echo "🎉 BUILD SUCCESSFUL!"
+echo "📍 APK output path: build/app/outputs/flutter-apk/app-release.apk"
+echo "📍 AAB output path: build/app/outputs/bundle/release/app-release.aab"
+echo "==============================================="
+
+
+
+
+
+
+
+
+
+
+cd javagoat_app 2>/dev/null || true
+
+# Overwrite the default Flutter icons in all Android size folders
+echo "🖼️ Overwriting default Flutter icons..."
+for dir in android/app/src/main/res/mipmap-*/; do
+    cp icon.png "${dir}ic_launcher.png"
+done
+
+# Build the fresh APKs
+echo "🛠️ Building New Split APKs..."
+flutter clean
+flutter build apk --release --split-per-abi
+
+echo "==============================================="
+echo "🎉 ICON REPLACED SUCCESSFULLY!"
+echo "📍 Download javagoat_app/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk"
+echo "👉 Drag & Drop into scrcpy to test!"
+echo "==============================================="
