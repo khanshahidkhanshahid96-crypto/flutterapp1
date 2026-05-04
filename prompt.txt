@@ -1,0 +1,49 @@
+Build a complete single-file mobile-first educational platform web app called "Javagoat" with the following specs:
+Tech Stack:
+
+* Vanilla HTML/CSS/JS with Firebase (Auth + Realtime Database)
+* Firebase v10 modular SDK via CDN
+* Google Fonts: Inter + Poppins
+* Font Awesome 6 icons
+Design System:
+
+* Light theme with CSS variables
+* Primary: `#4318FF` (indigo), Secondary: `#007BFF` (blue), accent purple `#8B5CF6`
+* Cards alternate red/yellow/green color themes
+* Glassmorphism header and bottom nav with blur
+* Poppins for headings, Inter for body
+* Sticky top bar + fixed bottom nav (82px height) with center floating action button
+User Roles:
+
+* Guest (browse only)
+* Logged-in user (purchase, library, dashboard)
+* Admin (email: [admin@javagoat.com](mailto:admin@javagoat.com)) — full content management
+Pages/Views (single-page with show/hide):
+
+1. Home — hero stats + 3 large gradient cards (Courses/Tests/Lectures) → clicking opens a 2-column grid sub-view
+2. Dashboard — welcome card + 3 colored grid cards → sub-views showing purchased content
+3. Library — grid of purchased items
+4. Cart — list with total + checkout button
+5. Payment — QR code + transaction ref input
+6. Admin — tabs: Add Content / Courses / Tests / Lectures / Orders
+7. Login + Register pages
+Content Types:
+
+* Courses: title, desc, category, price (pts), cover image (compressed to base64), PDF path, duration, level
+* Tests: title, desc, category, price, time limit, questions (A/B/C/D with correct answer) — quiz runner overlay with progress bar, answer reveal, score result
+* Lectures: title, desc, category, price, cover image, episodes (title + YouTube/direct URL + duration) — video player overlay with episode list
+Features:
+
+* Cart persisted in localStorage
+* Cart badge counter on header
+* Unified 2-column colored card generator (red/yellow/green alternating) reused across all grid views
+* Flash notification system (success/error)
+* Image compression before Firebase upload
+* Admin can publish/delete content and verify pending orders
+* Payment flow: QR code via [api.qrserver.com](http://api.qrserver.com) + transaction ref → saved to Firebase as Pending → Admin verifies → Confirmed
+* Auth state listener shows/hides nav items accordingly
+* Firebase gracefully degrades if config is placeholder (mock mode warning)
+Bottom Nav:
+
+* Explore | Library | [Center Dashboard circle button] | Cart | Admin (admin only) | Logout (auth) | Login (guest)"**
+The key things that make a prompt yield exact results in one go are: specifying the tech stack explicitly, naming every view and its behavior, defining the data model, describing the color/design system with hex values, clarifying user roles and permissions, and calling out reusable component patterns (like the unified card generator). Vague words like "make it look good" or "add auth" force me to make assumptions — specificity eliminates that.
